@@ -1,0 +1,695 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Arsamiea Çiğ Köfte — Komisyonsuz Sipariş</title>
+<style>
+  :root {
+    --primary: #b91c1c;
+    --primary-dark: #991b1b;
+    --accent: #ea580c;
+    --bg: #f8fafc;
+    --card: #ffffff;
+    --text: #0f172a;
+    --muted: #64748b;
+    --border: #e2e8f0;
+    --success: #15803d;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  body { background: var(--bg); color: var(--text); padding-bottom: 90px; line-height: 1.45; }
+
+  header {
+    position: sticky; top: 0; z-index: 40;
+    background: var(--primary); color: #fff;
+    padding: 12px 16px; display: flex; align-items: center; justify-content: space-between;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.12);
+  }
+  .brand h1 { font-size: 1.05rem; font-weight: 800; letter-spacing: 0.2px; }
+  .brand p { font-size: 0.75rem; opacity: 0.9; }
+  .header-actions { display: flex; gap: 8px; }
+  .btn {
+    border: none; border-radius: 8px; padding: 8px 12px; font-size: 0.8rem;
+    font-weight: 700; cursor: pointer; transition: 0.15s;
+  }
+  .btn-light { background: #fff; color: var(--primary); }
+  .btn-dark { background: rgba(0,0,0,0.28); color: #fff; border: 1px solid rgba(255,255,255,0.25); }
+  .btn-accent { background: var(--accent); color: #fff; }
+  .btn-success { background: var(--success); color: #fff; }
+  .btn-outline { background: #fff; color: var(--text); border: 1px solid var(--border); }
+
+  .container { max-width: 820px; margin: 0 auto; padding: 14px; }
+
+  .builder-banner {
+    background: linear-gradient(135deg, #fff7ed 0%, #ffedd5 100%);
+    border: 1.5px solid #fdba74; border-radius: 14px; padding: 14px;
+    margin-bottom: 16px; display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  }
+  .builder-banner h2 { font-size: 0.98rem; color: #9a3412; margin-bottom: 2px; }
+  .builder-banner p { font-size: 0.8rem; color: #7c2d12; }
+
+  .cats {
+    display: flex; gap: 8px; overflow-x: auto; padding-bottom: 8px; margin-bottom: 14px;
+    scrollbar-width: none;
+  }
+  .cats::-webkit-scrollbar { display: none; }
+  .cat-pill {
+    white-space: nowrap; padding: 8px 14px; border-radius: 999px;
+    background: var(--card); border: 1px solid var(--border); color: var(--text);
+    font-size: 0.82rem; font-weight: 600; cursor: pointer;
+  }
+  .cat-pill.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+  .product-card {
+    background: var(--card); border: 1px solid var(--border); border-radius: 12px;
+    padding: 12px; margin-bottom: 10px; display: flex; justify-content: space-between; gap: 12px;
+  }
+  .p-info { flex: 1; }
+  .p-title { font-size: 0.95rem; font-weight: 700; margin-bottom: 3px; }
+  .p-desc { font-size: 0.78rem; color: var(--muted); margin-bottom: 8px; }
+  .p-price-row { display: flex; align-items: center; gap: 8px; }
+  .old-price { font-size: 0.78rem; color: #94a3b8; text-decoration: line-through; }
+  .new-price { font-size: 0.95rem; font-weight: 800; color: var(--primary); }
+  .p-right { display: flex; flex-direction: column; align-items: flex-end; justify-content: space-between; min-width: 84px; }
+  .p-badge {
+    background: #fef2f2; color: var(--primary); border: 1px solid #fecaca;
+    border-radius: 8px; padding: 10px 8px; font-size: 0.7rem; font-weight: 700; text-align: center; width: 100%;
+  }
+  .add-btn {
+    margin-top: 8px; background: var(--primary); color: #fff; border: none;
+    border-radius: 8px; padding: 7px 14px; font-weight: 700; font-size: 0.82rem; cursor: pointer;
+  }
+
+  .cart-bar {
+    position: fixed; bottom: 0; left: 0; right: 0; z-index: 45;
+    background: #111827; color: #fff; padding: 12px 16px;
+    display: none; align-items: center; justify-content: space-between;
+    box-shadow: 0 -4px 16px rgba(0,0,0,0.18);
+  }
+  .cart-bar.visible { display: flex; }
+
+  .modal-backdrop {
+    position: fixed; inset: 0; background: rgba(15,23,42,0.6); z-index: 60;
+    display: none; align-items: center; justify-content: center; padding: 14px;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal {
+    background: #fff; width: 100%; max-width: 560px; max-height: 90vh; overflow-y: auto;
+    border-radius: 16px; padding: 18px; box-shadow: 0 20px 40px rgba(0,0,0,0.25);
+  }
+  .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+  .modal-head h3 { font-size: 1.05rem; font-weight: 800; }
+  .close-x { background: #f1f5f9; border: none; width: 32px; height: 32px; border-radius: 8px; font-weight: 800; cursor: pointer; }
+
+  .tezgah-box {
+    background: #fffbeb; border: 1px solid #fcd34d; border-radius: 12px;
+    padding: 12px; margin-bottom: 14px;
+  }
+  .tezgah-layer { font-size: 0.82rem; margin-top: 6px; padding: 8px; background: #fff; border-radius: 8px; border: 1px dashed #f59e0b; }
+  .chips { display: flex; flex-wrap: wrap; gap: 7px; margin: 8px 0 14px; }
+  .chip {
+    padding: 7px 11px; border-radius: 999px; border: 1px solid var(--border);
+    background: #fff; font-size: 0.8rem; font-weight: 600; cursor: pointer;
+  }
+  .chip.selected { background: #dcfce7; border-color: #16a34a; color: #14532d; }
+
+  .form-group { margin-bottom: 12px; }
+  .form-group label { display: block; font-size: 0.8rem; font-weight: 700; margin-bottom: 5px; }
+  .form-group input, .form-group textarea, .form-group select {
+    width: 100%; padding: 9px 11px; border: 1px solid var(--border); border-radius: 8px; font-size: 0.88rem;
+  }
+  .pay-options { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 6px; }
+  .pay-card {
+    border: 1.5px solid var(--border); border-radius: 10px; padding: 9px 6px;
+    text-align: center; font-size: 0.78rem; font-weight: 700; cursor: pointer;
+  }
+  .pay-card.active { border-color: var(--primary); background: #fef2f2; color: var(--primary); }
+
+  .cart-item { display: flex; justify-content: space-between; align-items: center; padding: 9px 0; border-bottom: 1px solid var(--border); font-size: 0.85rem; }
+  .qty-controls { display: flex; align-items: center; gap: 6px; }
+  .qty-btn { width: 26px; height: 26px; border-radius: 6px; border: 1px solid var(--border); background: #f8fafc; font-weight: 800; cursor: pointer; }
+
+  .admin-row { border: 1px solid var(--border); border-radius: 10px; padding: 10px; margin-bottom: 10px; background: #f8fafc; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <h1 id="shopNameDisplay">Arsamiea Çiğ Köfte (Cevizli)</h1>
+    <p>Komisyonsuz Sipariş • Kapıda Ödeme</p>
+  </div>
+  <div class="header-actions">
+    <button class="btn btn-dark" onclick="openCart()">Sepet (<span id="hdrCount">0</span>)</button>
+    <button class="btn btn-light" onclick="openAdminGate()">🔐 0304</button>
+  </div>
+</header>
+
+<div class="container">
+  <div class="builder-banner">
+    <div>
+      <h2>🌯 Dürümünü Kendin Oluştur</h2>
+      <p>Malzemeleri tek tek seç, isteğine göre hazırlayıp WhatsApp'a gönderelim.</p>
+    </div>
+    <button class="btn btn-accent" onclick="openBuilder()">Hazırla</button>
+  </div>
+
+  <div class="cats" id="categoryTabs"></div>
+  <div id="menuList"></div>
+</div>
+
+<div class="cart-bar" id="cartBar">
+  <div>
+    <div style="font-size:0.75rem; opacity:0.8;" id="barSummary">0 ürün</div>
+    <div style="font-size:1rem; font-weight:800;" id="barTotal">0,00 TL</div>
+  </div>
+  <button class="btn btn-success" onclick="openCart()">Sepeti Gör ve Gönder</button>
+</div>
+
+<!-- Dürümünü Kendin Oluştur Modalı -->
+<div class="modal-backdrop" id="builderModal">
+  <div class="modal">
+    <div class="modal-head">
+      <h3>Dürümünü Kendin Oluştur</h3>
+      <button class="close-x" onclick="closeModal('builderModal')">✕</button>
+    </div>
+    <div class="tezgah-box">
+      <strong>Seçilen Dürüm Özeti:</strong>
+      <div class="tezgah-layer" id="builderPreview">90 gr Çiğ Köfte + Tek Lavaş</div>
+    </div>
+    <div class="form-group">
+      <label>Gramaj Seçimi</label>
+      <select id="bGramaj" onchange="updateBuilder()">
+        <option value="90 gr" data-price="142.50">Klasik (90 gr) — 142,50 TL</option>
+        <option value="120 gr" data-price="172.50">Mega (120 gr) — 172,50 TL</option>
+        <option value="150 gr" data-price="195.00">Duble (150 gr) — 195,00 TL</option>
+        <option value="180 gr" data-price="225.00">Dev (180 gr) — 225,00 TL</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label>Lavaş Tercihi</label>
+      <select id="bLavas" onchange="updateBuilder()">
+        <option value="Tek Lavaş" data-extra="0">Tek Lavaş (+0 TL)</option>
+        <option value="Çift Lavaş" data-extra="20">Çift Lavaş (+20 TL)</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label>İçindekiler ve Soslar (Tıkla Seç / Kaldır)</label>
+      <div class="chips" id="bIngredients"></div>
+    </div>
+    <button class="btn btn-accent" style="width:100%; padding:11px;" onclick="addCustomWrap()">
+      Sepete Ekle — <span id="bFinalPrice">142,50 TL</span>
+    </button>
+  </div>
+</div>
+
+<!-- Sepet ve Sipariş Modalı -->
+<div class="modal-backdrop" id="cartModal">
+  <div class="modal">
+    <div class="modal-head">
+      <h3>Sipariş Sepeti</h3>
+      <button class="close-x" onclick="closeModal('cartModal')">✕</button>
+    </div>
+    <div id="cartItemsContainer"></div>
+    <div style="margin:12px 0; font-weight:800; font-size:1rem; display:flex; justify-content:space-between;">
+      <span>Toplam Tutar:</span>
+      <span id="cartTotalText">0,00 TL</span>
+    </div>
+
+    <div class="form-group">
+      <label>Ad Soyad</label>
+      <input type="text" id="custName" placeholder="Örn: Ahmet Yılmaz">
+    </div>
+    <div class="form-group">
+      <label>Telefon Numarası</label>
+      <input type="tel" id="custPhone" placeholder="05XX XXX XX XX">
+    </div>
+    <div class="form-group">
+      <label>Teslimat Adresi</label>
+      <textarea id="custAddress" rows="2" placeholder="Mahalle, sokak, bina/daire no..."></textarea>
+    </div>
+    <div class="form-group">
+      <label>Ödeme Yöntemi (Sadece Kapıda)</label>
+      <div class="pay-options">
+        <div class="pay-card active" data-pay="Kapıda Nakit" onclick="selectPay(this)">💵 Kapıda Nakit</div>
+        <div class="pay-card" data-pay="Kapıda Kart (POS)" onclick="selectPay(this)">💳 Kapıda Kart</div>
+        <div class="pay-card" data-pay="Kapıda Yemek Kartı" onclick="selectPay(this)">🎟️ Yemek Kartı</div>
+      </div>
+    </div>
+    <div class="form-group">
+      <label>Sipariş Notu</label>
+      <input type="text" id="custNote" placeholder="Zil çalmasın, sos ayrı gelsin vb.">
+    </div>
+    <button class="btn btn-success" style="width:100%; padding:12px;" onclick="sendWhatsAppOrder()">
+      WhatsApp ile Siparişi Gönder
+    </button>
+  </div>
+</div>
+
+<!-- PIN Giriş Modalı -->
+<div class="modal-backdrop" id="pinModal">
+  <div class="modal" style="max-width:360px;">
+    <div class="modal-head">
+      <h3>Yönetim Girişi</h3>
+      <button class="close-x" onclick="closeModal('pinModal')">✕</button>
+    </div>
+    <div class="form-group">
+      <label>PIN Kodu</label>
+      <input type="password" id="pinInput" maxlength="4" placeholder="••••">
+    </div>
+    <button class="btn btn-accent" style="width:100%; padding:10px;" onclick="verifyPin()">Giriş Yap</button>
+  </div>
+</div>
+
+<!-- Düzenleme / Yönetim Paneli Modalı -->
+<div class="modal-backdrop" id="adminModal">
+  <div class="modal">
+    <div class="modal-head">
+      <h3>Menü ve Ayar Düzenleme (0304)</h3>
+      <button class="close-x" onclick="closeModal('adminModal')">✕</button>
+    </div>
+
+    <div class="admin-row">
+      <div class="form-group">
+        <label>Dükkan Adı</label>
+        <input type="text" id="admShopName">
+      </div>
+      <div class="form-group">
+        <label>WhatsApp Sipariş Numarası (Başında 90 ile, örn: 905321234567)</label>
+        <input type="text" id="admWaPhone" placeholder="905XXXXXXXXX">
+      </div>
+      <button class="btn btn-success" onclick="saveShopSettings()">Ayarları Kaydet</button>
+    </div>
+
+    <div class="admin-row">
+      <strong>Yeni Ürün Ekle</strong>
+      <div class="form-group" style="margin-top:8px;">
+        <label>Kategori</label>
+        <select id="newProdCat">
+          <option>Dürümler</option>
+          <option>Porsiyon &amp; Kova</option>
+          <option>Avantajlı Menüler</option>
+          <option>Sokak Tostları</option>
+          <option>İçecekler</option>
+          <option>Yan Ürünler &amp; Soslar</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Ürün Adı</label>
+        <input type="text" id="newProdName" placeholder="Örn: Mega Dürüm (120 gr)">
+      </div>
+      <div class="form-group">
+        <label>Açıklama</label>
+        <input type="text" id="newProdDesc" placeholder="İçindekiler ve porsiyon detayı">
+      </div>
+      <div class="form-group">
+        <label>Fiyat (TL)</label>
+        <input type="number" step="0.25" id="newProdPrice" placeholder="172.50">
+      </div>
+      <div class="form-group">
+        <label>Görsel Bağlantısı (İsteğe Bağlı URL)</label>
+        <input type="text" id="newProdImg" placeholder="https://...">
+      </div>
+      <button class="btn btn-accent" onclick="addNewProduct()">Ürün Ekle</button>
+    </div>
+
+    <div id="adminProductList"></div>
+
+    <div style="display:flex; gap:8px; margin-top:12px;">
+      <button class="btn btn-outline" style="flex:1;" onclick="exportUpdatedHtml()">Güncel index.html İndir</button>
+      <button class="btn btn-dark" onclick="resetDefaults()">Varsayılana Dön</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const STORAGE_KEY = "arsamiea_menu_v1";
+const DEFAULT_DATA = {
+  shopName: "Arsamiea Çiğ Köfte (Cevizli)",
+  whatsappPhone: "",
+  ingredients: [
+    { name: "Göbek Marul", price: 0, checked: true },
+    { name: "Maydanoz", price: 0, checked: true },
+    { name: "Kornişon Turşu", price: 0, checked: true },
+    { name: "Nar Ekşisi", price: 0, checked: true },
+    { name: "Acı Sos", price: 0, checked: true },
+    { name: "Limon", price: 0, checked: false },
+    { name: "Doritos Taco Cips", price: 39.75, checked: false },
+    { name: "Burger Sos", price: 22.50, checked: false }
+  ],
+  products: [
+    { id: 1, cat: "Dürümler", name: "Klasik Çiğ Köfte Dürüm (90 gr)", desc: "Göbek marul, taze maydanoz, kornişon turşu, acı sos ve nar ekşisi ile.", oldPrice: 152, price: 142.50, img: "" },
+    { id: 2, cat: "Dürümler", name: "Mega Çiğ Köfte Dürüm (120 gr)", desc: "120 gr çiğ köfte, göbek marul, maydanoz, turşu, acı sos ve nar ekşisi.", oldPrice: 0, price: 172.50, img: "" },
+    { id: 3, cat: "Dürümler", name: "Duble Çiğ Köfte Dürüm (150 gr)", desc: "150 gr çiğ köfte, göbek marul, maydanoz, turşu, acı sos ve nar ekşisi.", oldPrice: 208, price: 195, img: "" },
+    { id: 4, cat: "Dürümler", name: "Jumbo Çiğ Köfte Dürüm (170 gr)", desc: "170 gr çiğ köfte, göbek marul, maydanoz, turşu, acı sos ve nar ekşisi.", oldPrice: 224, price: 210, img: "" },
+    { id: 5, cat: "Dürümler", name: "Çift Lavaşlı Dev Dürüm (180 gr)", desc: "Çift lavaş arasında 180 gr çiğ köfte, göbek marul, maydanoz, turşu, nar ekşisi ve burger sos.", oldPrice: 240, price: 225, img: "" },
+    { id: 6, cat: "Dürümler", name: "Doritos Taco Cipsli Dürüm (90 gr)", desc: "90 gr çiğ köfte ve çıtır taco cips; göbek marul, maydanoz, turşu ve soslarla.", oldPrice: 200, price: 187.50, img: "" },
+    { id: 7, cat: "Porsiyon & Kova", name: "Hafize Kova Çiğ Köfte (300 gr)", desc: "Yaklaşık 37-40 adet lokmalık çiğ köfte, 3 çeşit garnitür ve soslarla.", oldPrice: 0, price: 442.50, img: "" },
+    { id: 8, cat: "Porsiyon & Kova", name: "Sade Çiğ Köfte Porsiyon (500 gr)", desc: "Garnitürsüz 500 gr çiğ köfte, 4 adet lavaş, 2 adet acı sos ve 2 adet nar ekşisi.", oldPrice: 0, price: 375, img: "" },
+    { id: 9, cat: "Porsiyon & Kova", name: "Tam Doyuran Çiğ Köfte Porsiyon (500 gr)", desc: "500 gr çiğ köfte, göbek marul, maydanoz ve limon tabağı, 4 lavaş ve soslar.", oldPrice: 0, price: 525, img: "" },
+    { id: 10, cat: "Porsiyon & Kova", name: "Sade Çiğ Köfte Porsiyon (1 kg)", desc: "Garnitürsüz 1 kg çiğ köfte, 10 adet lavaş, nar ekşisi ve acı sos.", oldPrice: 720, price: 675, img: "" },
+    { id: 11, cat: "Porsiyon & Kova", name: "Efsane Aile Paketi (1 kg) + 1 L Ayran", desc: "1 kg çiğ köfte, yeşillik tabağı, 10 lavaş, soslar ve 1 L ayran.", oldPrice: 1096, price: 1027.50, img: "" },
+    { id: 12, cat: "Avantajlı Menüler", name: "Klasik Dürüm Ayran Menü", desc: "90 gr klasik dürüm + 1 adet küçük ayran.", oldPrice: 200, price: 187.50, img: "" },
+    { id: 13, cat: "Avantajlı Menüler", name: "2'li Öğrenci Menüsü", desc: "2 adet 90 gr çiğ köfte dürüm + 2 adet küçük ayran.", oldPrice: 424, price: 397.50, img: "" },
+    { id: 14, cat: "Sokak Tostları", name: "Kaşarlı Yarım Ekmek Sokak Tostu", desc: "Kızarmış yarım somun ekmek arasında kaşar peyniri.", oldPrice: 264, price: 247.50, img: "" },
+    { id: 15, cat: "Sokak Tostları", name: "Sucuklu Yarım Ekmek Sokak Tostu", desc: "Kızarmış yarım somun ekmek arasında dilimlenmiş sucuk.", oldPrice: 264, price: 247.50, img: "" },
+    { id: 16, cat: "Sokak Tostları", name: "Üç Çeyrek Ekmek Karışık Tost", desc: "Üç çeyrek somun ekmek arasında kaşar peyniri ve sucuk.", oldPrice: 400, price: 375, img: "" },
+    { id: 17, cat: "İçecekler", name: "Ayran (Küçük / Büyük / 1 L)", desc: "Soğuk servis edilen ayran.", oldPrice: 72, price: 67.50, img: "" },
+    { id: 18, cat: "İçecekler", name: "Yayık / Ekşi / Acılı Ayran", desc: "270-275 ml soğuk ayran çeşitleri.", oldPrice: 96, price: 90, img: "" },
+    { id: 19, cat: "İçecekler", name: "Atadan El Yapımı Şalgam Suyu (300 ml)", desc: "Acılı veya acısız şalgam suyu.", oldPrice: 0, price: 82.50, img: "" },
+    { id: 20, cat: "Yan Ürünler & Soslar", name: "Lavaş / Acı Sos / Ekşi Sos", desc: "Ekstra lavaş ve sos seçenekleri.", oldPrice: 26.40, price: 24.75, img: "" }
+  ]
+};
+
+let state = loadState();
+let activeCat = "Tümü";
+let cart = [];
+let selectedPayment = "Kapıda Nakit";
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    return raw ? JSON.parse(raw) : JSON.parse(JSON.stringify(DEFAULT_DATA));
+  } catch (e) {
+    return JSON.parse(JSON.stringify(DEFAULT_DATA));
+  }
+}
+
+function saveState() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+}
+
+function fmt(num) {
+  return Number(num || 0).toLocaleString("tr-TR", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " TL";
+}
+
+function renderAll() {
+  document.getElementById("shopNameDisplay").textContent = state.shopName;
+  const cats = ["Tümü", ...new Set(state.products.map(p => p.cat))];
+  const tabsEl = document.getElementById("categoryTabs");
+  tabsEl.innerHTML = cats.map(c =>
+    `<button class="cat-pill ${c === activeCat ? "active" : ""}" data-cat="${escapeAttr(c)}" onclick="selectCat(this.dataset.cat)">${escapeHtml(c)}</button>`
+  ).join("");
+
+  const listEl = document.getElementById("menuList");
+  const filtered = activeCat === "Tümü" ? state.products : state.products.filter(p => p.cat === activeCat);
+  listEl.innerHTML = filtered.map(p => `
+    <div class="product-card">
+      <div class="p-info">
+        <div class="p-title">${escapeHtml(p.name)}</div>
+        <div class="p-desc">${escapeHtml(p.desc)}</div>
+        <div class="p-price-row">
+          ${p.oldPrice > 0 ? `<span class="old-price">${fmt(p.oldPrice)}</span>` : ""}
+          <span class="new-price">${fmt(p.price)}</span>
+        </div>
+      </div>
+      <div class="p-right">
+        ${p.img
+          ? `<img src="${escapeAttr(p.img)}" alt="${escapeAttr(p.name)}" style="width:84px;height:64px;object-fit:cover;border-radius:8px;">`
+          : `<div class="p-badge">${escapeHtml(p.cat)}</div>`
+        }
+        <button class="add-btn" onclick="addToCart(${p.id})">+ Ekle</button>
+      </div>
+    </div>
+  `).join("");
+
+  renderCartBar();
+}
+
+function selectCat(cat) {
+  activeCat = cat;
+  renderAll();
+}
+
+function addToCart(id) {
+  const prod = state.products.find(p => p.id === id);
+  if (!prod) return;
+  const existing = cart.find(item => item.key === "p_" + id);
+  if (existing) {
+    existing.qty += 1;
+  } else {
+    cart.push({ key: "p_" + id, name: prod.name, detail: "", unitPrice: prod.price, qty: 1 });
+  }
+  renderCartBar();
+}
+
+function openBuilder() {
+  const ingEl = document.getElementById("bIngredients");
+  ingEl.innerHTML = state.ingredients.map((ing, idx) => `
+    <div class="chip ${ing.checked ? "selected" : ""}" data-idx="${idx}" onclick="toggleChip(this)">
+      ${escapeHtml(ing.name)}${ing.price > 0 ? ` (+${fmt(ing.price)})` : ""}
+    </div>
+  `).join("");
+  updateBuilder();
+  document.getElementById("builderModal").classList.add("open");
+}
+
+function toggleChip(el) {
+  el.classList.toggle("selected");
+  updateBuilder();
+}
+
+function getBuilderData() {
+  const gSel = document.getElementById("bGramaj");
+  const lSel = document.getElementById("bLavas");
+  const gramaj = gSel.value;
+  const basePrice = parseFloat(gSel.selectedOptions[0].dataset.price);
+  const lavas = lSel.value;
+  const lavasPrice = parseFloat(lSel.selectedOptions[0].dataset.extra);
+
+  let extraPrice = 0;
+  const chosen = [];
+  document.querySelectorAll("#bIngredients .chip").forEach(chip => {
+    const ing = state.ingredients[Number(chip.dataset.idx)];
+    if (chip.classList.contains("selected")) {
+      chosen.push(ing.name);
+      extraPrice += Number(ing.price || 0);
+    }
+  });
+  return { gramaj, lavas, chosen, total: basePrice + lavasPrice + extraPrice };
+}
+
+function updateBuilder() {
+  const d = getBuilderData();
+  document.getElementById("builderPreview").textContent =
+    `${d.gramaj} Çiğ Köfte + ${d.lavas}` + (d.chosen.length ? ` | ${d.chosen.join(", ")}` : " | Malzemesiz");
+  document.getElementById("bFinalPrice").textContent = fmt(d.total);
+}
+
+function addCustomWrap() {
+  const d = getBuilderData();
+  const detail = `${d.lavas}${d.chosen.length ? " — " + d.chosen.join(", ") : ""}`;
+  cart.push({
+    key: "custom_" + Date.now(),
+    name: `Özel Dürüm (${d.gramaj})`,
+    detail,
+    unitPrice: d.total,
+    qty: 1
+  });
+  closeModal("builderModal");
+  renderCartBar();
+}
+
+function renderCartBar() {
+  const totalQty = cart.reduce((s, i) => s + i.qty, 0);
+  const totalPrice = cart.reduce((s, i) => s + i.qty * i.unitPrice, 0);
+  document.getElementById("hdrCount").textContent = totalQty;
+  document.getElementById("barSummary").textContent = `${totalQty} ürün`;
+  document.getElementById("barTotal").textContent = fmt(totalPrice);
+  document.getElementById("cartBar").classList.toggle("visible", totalQty > 0);
+}
+
+function openCart() {
+  const box = document.getElementById("cartItemsContainer");
+  if (!cart.length) {
+    box.innerHTML = `<p style="color:var(--muted); padding:12px 0;">Sepetiniz henüz boş.</p>`;
+  } else {
+    box.innerHTML = cart.map((item, idx) => `
+      <div class="cart-item">
+        <div>
+          <div style="font-weight:700;">${escapeHtml(item.name)}</div>
+          ${item.detail ? `<div style="font-size:0.75rem; color:var(--muted);">${escapeHtml(item.detail)}</div>` : ""}
+          <div style="font-size:0.8rem; color:var(--primary); font-weight:700;">${fmt(item.unitPrice * item.qty)}</div>
+        </div>
+        <div class="qty-controls">
+          <button class="qty-btn" onclick="changeQty(${idx}, -1)">-</button>
+          <span>${item.qty}</span>
+          <button class="qty-btn" onclick="changeQty(${idx}, 1)">+</button>
+        </div>
+      </div>
+    `).join("");
+  }
+  const totalPrice = cart.reduce((s, i) => s + i.qty * i.unitPrice, 0);
+  document.getElementById("cartTotalText").textContent = fmt(totalPrice);
+  document.getElementById("cartModal").classList.add("open");
+}
+
+function changeQty(idx, delta) {
+  cart[idx].qty += delta;
+  if (cart[idx].qty <= 0) cart.splice(idx, 1);
+  openCart();
+  renderCartBar();
+}
+
+function selectPay(el) {
+  document.querySelectorAll(".pay-card").forEach(c => c.classList.remove("active"));
+  el.classList.add("active");
+  selectedPayment = el.dataset.pay;
+}
+
+function sendWhatsAppOrder() {
+  if (!cart.length) return alert("Sepete ürün ekleyin.");
+  const name = document.getElementById("custName").value.trim();
+  const phone = document.getElementById("custPhone").value.trim();
+  const address = document.getElementById("custAddress").value.trim();
+  const note = document.getElementById("custNote").value.trim();
+
+  if (!name || !phone || !address) {
+    return alert("Lütfen ad soyad, telefon ve adres bilgilerini girin.");
+  }
+
+  const total = cart.reduce((s, i) => s + i.qty * i.unitPrice, 0);
+  const lines = [
+    `*${state.shopName} — YENİ SİPARİŞ*`,
+    `--------------------------------`,
+    ...cart.map(i => `• ${i.qty}x ${i.name} (${fmt(i.unitPrice * i.qty)})${i.detail ? ` [${i.detail}]` : ""}`),
+    `--------------------------------`,
+    `*Toplam:* ${fmt(total)}`,
+    `*Ödeme:* ${selectedPayment}`,
+    `*Müşteri:* ${name} (${phone})`,
+    `*Adres:* ${address}`
+  ];
+  if (note) lines.push(`*Not:* ${note}`);
+
+  const text = encodeURIComponent(lines.join("\n"));
+  const target = state.whatsappPhone ? `https://wa.me/${state.whatsappPhone}?text=${text}` : `https://wa.me/?text=${text}`;
+  window.open(target, "_blank");
+}
+
+function openAdminGate() {
+  document.getElementById("pinInput").value = "";
+  document.getElementById("pinModal").classList.add("open");
+}
+
+function verifyPin() {
+  const pin = document.getElementById("pinInput").value.trim();
+  if (pin !== "0304") return alert("PIN kodu hatalı.");
+  closeModal("pinModal");
+  openAdminPanel();
+}
+
+function openAdminPanel() {
+  document.getElementById("admShopName").value = state.shopName;
+  document.getElementById("admWaPhone").value = state.whatsappPhone || "";
+  renderAdminProducts();
+  document.getElementById("adminModal").classList.add("open");
+}
+
+function saveShopSettings() {
+  state.shopName = document.getElementById("admShopName").value.trim() || DEFAULT_DATA.shopName;
+  state.whatsappPhone = document.getElementById("admWaPhone").value.replace(/\D/g, "");
+  saveState();
+  renderAll();
+  alert("Ayarlar kaydedildi.");
+}
+
+function addNewProduct() {
+  const cat = document.getElementById("newProdCat").value;
+  const name = document.getElementById("newProdName").value.trim();
+  const desc = document.getElementById("newProdDesc").value.trim();
+  const price = parseFloat(document.getElementById("newProdPrice").value);
+  const img = document.getElementById("newProdImg").value.trim();
+
+  if (!name || isNaN(price) || price <= 0) {
+    return alert("Ürün adı ve geçerli bir fiyat girin.");
+  }
+  state.products.push({ id: Date.now(), cat, name, desc, oldPrice: 0, price, img });
+  saveState();
+  renderAll();
+  renderAdminProducts();
+  document.getElementById("newProdName").value = "";
+  document.getElementById("newProdDesc").value = "";
+  document.getElementById("newProdPrice").value = "";
+  document.getElementById("newProdImg").value = "";
+}
+
+function renderAdminProducts() {
+  const wrap = document.getElementById("adminProductList");
+  wrap.innerHTML = state.products.map(p => `
+    <div class="admin-row">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+        <strong>#${p.id} — ${escapeHtml(p.cat)}</strong>
+        <button class="btn btn-dark" style="padding:4px 8px; font-size:0.72rem;" onclick="deleteProduct(${p.id})">Sil</button>
+      </div>
+      <div class="form-group">
+        <label>Ad</label>
+        <input type="text" value="${escapeAttr(p.name)}" onchange="editProd(${p.id}, 'name', this.value)">
+      </div>
+      <div class="form-group">
+        <label>Fiyat (TL)</label>
+        <input type="number" step="0.25" value="${p.price}" onchange="editProd(${p.id}, 'price', parseFloat(this.value))">
+      </div>
+      <div class="form-group">
+        <label>Açıklama</label>
+        <input type="text" value="${escapeAttr(p.desc)}" onchange="editProd(${p.id}, 'desc', this.value)">
+      </div>
+      <div class="form-group" style="margin-bottom:0;">
+        <label>Görsel URL</label>
+        <input type="text" value="${escapeAttr(p.img)}" onchange="editProd(${p.id}, 'img', this.value)">
+      </div>
+    </div>
+  `).join("");
+}
+
+function editProd(id, field, val) {
+  const prod = state.products.find(x => x.id === id);
+  if (!prod) return;
+  prod[field] = val;
+  saveState();
+  renderAll();
+}
+
+function deleteProduct(id) {
+  state.products = state.products.filter(x => x.id !== id);
+  saveState();
+  renderAll();
+  renderAdminProducts();
+}
+
+function resetDefaults() {
+  if (!confirm("Tüm menü değişiklikleri varsayılana dönsün mü?")) return;
+  state = JSON.parse(JSON.stringify(DEFAULT_DATA));
+  saveState();
+  renderAll();
+  renderAdminProducts();
+}
+
+function exportUpdatedHtml() {
+  const serialized = JSON.stringify(state).replace(/</g, "\\u003c");
+  const fullHtml = "<!DOCTYPE html>\n" + document.documentElement.outerHTML.replace(
+    /let state = loadState\(\);/,
+    `let state = ${serialized}; localStorage.setItem(STORAGE_KEY, JSON.stringify(state));`
+  );
+  const blob = new Blob([fullHtml], { type: "text/html;charset=utf-8" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "index.html";
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
+
+function closeModal(id) {
+  document.getElementById(id).classList.remove("open");
+}
+
+function escapeHtml(s) {
+  return String(s || "").replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
+}
+function escapeAttr(s) {
+  return escapeHtml(s).replace(/`/g, "&#96;");
+}
+
+renderAll();
+</script>
+</body>
+</html>
